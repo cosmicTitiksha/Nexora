@@ -7,7 +7,7 @@ from django.contrib.auth import authenticate,  login, logout
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib import messages
 from .models import *
-from .forms import RoomForm
+from .forms import RoomForm, MessageForm
 
 def loginPage(request):
     page = 'login'
@@ -60,12 +60,14 @@ def home(request):
         )
     topics = Topic.objects.all()
     room_count = rooms.count()
-    context = {'rooms' : rooms, 'topics' : topics, 'room_count' : room_count}
+    room_messages = Message.objects.all()
+
+    context = {'rooms' : rooms, 'topics' : topics, 'room_count' : room_count, 'room_messages' : room_messages}
     return render(request, 'base/home.html', context)
   
 def room(request, pk):
     room = Room.objects.get(id=pk)
-    room_messages = room.message_set.all().order_by('-created')
+    room_messages = room.message_set.all()
     participants = room.participants.all()
     if request.method == 'POST':
         message = Message.objects.create(
@@ -119,3 +121,32 @@ def deleteRoom(request, pk):
         room.delete()
         return redirect('home')
     return render(request, 'base/delete.html', {'obj':room})
+
+
+@login_required(login_url='login')
+def deleteMessage(request, pk):
+    message = Message.objects.get(id=pk)
+
+    if request.user != message.user:
+        return HttpResponse("you can not delete other's messages.")
+
+    if request.method == 'POST':
+        message.delete()
+        return redirect('home')
+    return render(request, 'base/delete.html', {'obj':message})
+
+@login_required(login_url='login')
+def updateMessage(request, pk):
+    message = Message.objects.get(id = pk)
+    form = MessageForm(instance=message)
+    if request.user != message.user:
+        return HttpResponse("You are not allowed here!")
+
+    if request.method == 'POST':
+        form = MessageForm(request.POST, instance=message)
+        if form.is_valid():
+            form.save()
+            return redirect('room', pk=message.room.id)
+
+    context = {'form' : form, 'message' : message}
+    return render(request, 'base/message_form.html', context)

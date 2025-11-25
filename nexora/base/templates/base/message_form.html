@@ -1,0 +1,18 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<div class="edit-message-container">
+    <h2>Edit Message by @{{ message.user.username }}</h2>
+    <p>In Room: **{{ message.room.name }}**</p>
+    <hr>
+    <form method="POST" action="">
+        {% csrf_token %}
+        
+        {{ form.as_p }} 
+        
+        <input type="submit" value="Save Changes">
+    </form>
+    
+    <a href="{% url 'room' message.room.id %}">Cancel</a>
+</div>
+{% endblock %}
