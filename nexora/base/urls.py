@@ -3,6 +3,7 @@ from django.urls import path
 
 urlpatterns = [
     path('login/', loginPage, name = "login"),
+    path('register/', registerPage, name = "register"),
     path('logout/', logoutUser, name="logout"),
     path('', home, name = "home"),
     path('room/<str:pk>/', room, name = "room"),
