@@ -22,7 +22,7 @@ class Room(models.Model):
     class Meta:
         ordering = ['-updated', '-created']
 
-    def str(self):
+    def __str__(self):
         return self.name
     
 class Message(models.Model):

@@ -12,4 +12,5 @@ urlpatterns = [
     path('delete-room/<str:pk>/', deleteRoom, name = 'delete-room'),
     path('delete-message/<str:pk>/', deleteMessage, name = 'delete-message'),
     path('update-message/<str:pk>/', updateMessage, name='update-message'),
+    path('profile/<str:pk>/', userProfile, name = 'user-profile'),
 ]

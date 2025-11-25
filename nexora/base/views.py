@@ -60,7 +60,7 @@ def home(request):
         )
     topics = Topic.objects.all()
     room_count = rooms.count()
-    room_messages = Message.objects.all()
+    room_messages = Message.objects.filter(Q(room__topic__name__icontains=q))
 
     context = {'rooms' : rooms, 'topics' : topics, 'room_count' : room_count, 'room_messages' : room_messages}
     return render(request, 'base/home.html', context)
@@ -91,7 +91,7 @@ def createRoom(request):
             form.save()
             return redirect('home')
     context = {'form' : form}
-    return render(request, 'base/room_form.html', context)
+    return render(request, 'base/create_room_form.html', context)
 
 @login_required(login_url='login')
 def updateRoom(request, pk):
@@ -108,7 +108,7 @@ def updateRoom(request, pk):
             return redirect('home')
 
     context = {'form' : form}
-    return render(request, 'base/room_form.html', context)
+    return render(request, 'base/update_room_form.html', context)
 
 @login_required(login_url='login')
 def deleteRoom(request, pk):
@@ -150,3 +150,9 @@ def updateMessage(request, pk):
 
     context = {'form' : form, 'message' : message}
     return render(request, 'base/message_form.html', context)
+
+def userProfile(request, pk):
+    user = User.objects.get(id=pk)
+    rooms = user.room_set.all()
+    context = {'user' : user, 'rooms' : rooms}
+    return render(request, 'base/profile.html', context)
